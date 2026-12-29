@@ -4,10 +4,22 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "dev": "vite --mode public",
+    "dev:public": "vite --mode public",
+    "dev:admin": "vite --mode admin",
+    "dev:site": "npm run dev:public",
+    "dev:studio": "npm run dev:admin",
+    "build": "npm run build:public && npm run build:admin",
+    "build:public": "vite build --mode public",
+    "build:admin": "vite build --mode admin",
+    "build:site": "npm run build:public",
+    "build:studio": "npm run build:admin",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview --mode public",
+    "preview:public": "vite preview --mode public",
+    "preview:admin": "vite preview --mode admin",
+    "preview:site": "npm run preview:public",
+    "preview:studio": "npm run preview:admin"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.9",

@@ -1,0 +1,388 @@
+================================================================================
+NYASA BYTES — DESIGN, UX, ACCESSIBILITY & API GAP AUDIT
+Date: 2026-12-27
+Scope: Public Website, Admin Content Studio, Design System & Spring Boot API v1
+================================================================================
+
+SUMMARY
+-------
+The Nyasa Bytes design has a strong, trustworthy foundation: cohesive palette
+(#122838 navy, #105F63 teal, #A6E8D0 mint, #F6F7F2 paper, #D5E1DC divider),
+clear Space Grotesk + Inter typography, solid dual-audience positioning
+(Software Solutions + Technology Education), and safe editorial workflows
+(Save draft -> Preview -> Publish confirmation -> Published).
+
+Below is the complete list of issues, inconsistencies, UX friction points,
+accessibility notes, copy typos, responsive gaps, and backend/contract gaps
+found across the design pack, frontend, and API specification — grouped by
+category with concrete fixes and priority levels.
+
+Priority Legend:
+  [P0] Critical — fix before launch
+  [P1] High     — strong UX / trust / accessibility impact
+  [P2] Medium   — polish, consistency, and efficiency
+  [P3] Low      — nice-to-have enhancements
+
+
+================================================================================
+1. VISUAL HIERARCHY, IMAGERY & BRAND RICHNESS
+================================================================================
+
+[P1] 1.1 Over-reliance on text and tinted rectangles (feels wireframe-like)
+  - Where: Home, Solutions, Academy, About, Community, Case study
+  - Issue: Outside the Stockroom preview block and the single photo in the
+    Media Library, the public site contains almost no photography, diagrams,
+    product mockups, or human presence. This makes the site look clean but
+    slightly clinical/template-like.
+  - Fix: Add real, purposeful visual anchors — e.g. the "Studio collaboration"
+    photo (or real workshop/team photos when ready) on Home and About, subtle
+    product UI mockups on Case Study, and instructor avatars on Course Detail
+    when assigned. Keep generous whitespace so it stays editorial.
+
+[P1] 1.2 Empty top-right quadrant in Home hero
+  - Where: Home (desktop)
+  - Issue: The display headline sits on the left while the supporting paragraph
+    and two CTAs sit bottom-aligned on the right, leaving noticeable empty
+    vertical space above the blurb.
+  - Fix: Balance the hero grid either by adding a compact visual preview /
+    studio image above or beside the hero text, or by vertically centering the
+    aside column and adding a subtle status strip (e.g., "Next Academy intake:
+    15 Feb 2027 · Open").
+
+[P2] 1.3 Repetitive page banners across all public routes
+  - Where: Solutions, Academy, Community, About, Contact, Catalogue, Details
+  - Issue: Nearly every public page uses the exact same eyebrow -> H1 ->
+    one-line subtitle banner, so pages blur together visually.
+  - Fix: Introduce subtle per-section differentiation (e.g. a small summary
+    metric row on Academy, a team/studio photo strip on About, a quick stack
+    summary bar on Case Study, a quick jump-links bar on Solutions).
+
+[P2] 1.4 Stockroom case study preview lacks UI realism
+  - Where: Home & Case study (/projects/stockroom)
+  - Issue: The dark Stockroom box displays only 2-3 simple text rows inside a
+    rounded rectangle, which feels abstract rather than a prototype preview.
+  - Fix: Enhance it into a crisp, restrained mini dashboard card (column
+    headers, item count, status pills like "In stock" / "Reorder", and a subtle
+    progress/stock-level bar) while preserving the "Illustrative case study"
+    disclosure.
+
+[P2] 1.5 Sparse confirmation pages waste vertical space
+  - Where: Enquiry received, Registration received, Service published
+  - Issue: Each page renders one small banner and one callout box with a single
+    button, leaving most of the viewport blank and ending user momentum.
+  - Fix: Add useful next steps:
+    - Enquiry received: expected reply timeframe, link to browse Case Studies
+      or Solutions, summary of what was submitted (reference ID if API returns
+      one).
+    - Registration received: clear note that registration does not guarantee a
+      place, link to related free workshop ("Build Your First Web Page"), link
+      to prepare/prerequisites checklist.
+    - Service published: live URL preview, "View public page", "Edit another
+      service", and quick link to update Homepage featured services.
+
+
+================================================================================
+2. ADMIN CONTENT STUDIO — UX & INFORMATION ARCHITECTURE
+================================================================================
+
+[P1] 2.1 Dashboard Overview KPI cards all have equal visual weight
+  - Where: /admin (Dashboard overview)
+  - Issue: All 6 KPI cards (Published services, Available courses, Open
+    registrations, New project enquiry, Upcoming intakes, Upcoming event) look
+    identical even though some require immediate staff action and others are
+    purely informational counts.
+  - Fix: Split the overview into two clear groups:
+    1) "Needs attention" (New enquiries, Pending registrations — subtle mint or
+       amber highlight border, direct action links).
+    2) "Content & schedule" (Published services, Available courses, Upcoming
+       intakes, Upcoming events).
+
+[P1] 2.2 Selected Enquiry / Registration inspector sits below the table
+  - Where: /admin/enquiries, /admin/registrations
+  - Issue: Clicking "Review ->" updates a "Selected enquiry/registration" panel
+    below the table and pagination. On smaller viewports or longer lists
+    (10+ rows), staff cannot see the panel update without scrolling down.
+  - Fix: Replace the bottom panel with a right-side slide-over drawer (focus-
+    trapped, Esc to close) showing full message/applicant details, internal
+    notes, status selector, owner assignment, and Save button without losing
+    table scroll position.
+
+[P1] 2.3 Duplicate navigation entry for Registrations
+  - Where: Admin sidebar AND Training management tabs
+  - Issue: "Registrations" appears both as a primary sidebar item and as a tab
+    inside Training, creating ambiguity about whether they show different data.
+  - Fix: Keep "Registrations" once in the sidebar (optionally showing a small
+    badge count for pending items like "01"). Inside Training, either remove
+    the duplicate tab or clearly label it as a secondary link ("View course
+    registrations ->").
+
+[P2] 2.4 No clear unsaved-changes warning in editors
+  - Where: Service, Course, Event, Project, Homepage, and Page editors
+  - Issue: Staff can edit multiple fields and click away via the sidebar or
+    browser Back button without warning, silently losing draft edits.
+  - Fix: Track dirty form state and warn before navigating away with unsaved
+    changes.
+
+[P2] 2.5 Missing explicit version conflict & publish error recovery UI
+  - Where: All Studio editors (/admin/*/edit)
+  - Issue: The API returns 409 STALE_VERSION when someone else saves first and
+    422 PUBLISH_CHECKS_FAILED with per-field errors. Editors currently show
+    only a brief toast for STALE_VERSION and need a persistent recovery banner
+    with a "Reload latest version" button.
+  - Fix: Show an inline alert summarizing all failed publish checks with jump
+    links to each field, and provide a "Compare / Reload latest" prompt on
+    STALE_VERSION.
+
+[P2] 2.6 Missing Unpublish, Restore, References & Version History UI
+  - Where: Studio editors & management tables
+  - Issue: The Spring Boot API supports POST /unpublish, POST /restore,
+    GET /references (items linking here before archive), GET /versions, and
+    POST /versions/{versionId}/restore — but the current UI only surfaces
+    Archive and a simple Restore button on Homepage.
+  - Fix: Add:
+    - A "References" check inside the Archive confirmation modal (warning staff
+      if a service/media asset is linked elsewhere).
+    - A "Version history" tab or drawer on content editors.
+    - An "Unpublish" action for Published records and "Restore" for Archived
+      records.
+
+[P2] 2.7 Missing Admin Studio operational pages defined in the API
+  - Where: /admin/settings and new sub-sections
+  - Issue: The API includes endpoints not yet represented in dedicated Studio
+    screens:
+    - Audit log (GET /studio/audit)
+    - Email failures queue & retry (GET /studio/email-failures, POST .../retry)
+    - Privacy requests: search / export / erase (POST /studio/privacy-requests/*)
+    - Enquiry routing rules (GET/PUT /studio/enquiry-routing)
+    - Staff assignment editor (GET/PUT /studio/staff/{id}/assignments)
+    - MFA enrolment / verification UI (/auth/mfa, /auth/mfa/verify)
+    - Password reset confirm & Accept invitation screens
+  - Fix: Add tabbed sub-pages under Settings (Roles & Staff, Enquiry Routing,
+    Audit Log, Email Queue, Privacy Requests, Security/MFA) plus public auth
+    routes for /admin/reset-password and /admin/accept-invitation.
+
+[P2] 2.8 Table row actions are minimal
+  - Where: Services, Training, Community, Projects, Pages tables
+  - Issue: Only "Edit ->" is shown per row. Staff cannot jump directly to the
+    public page or preview draft without opening the editor first.
+  - Fix: Add a secondary "View" or "Preview" action link where relevant.
+
+[P3] 2.9 Service category / course topic filter labels & inline editing
+  - Where: Services management ("Service categories" tab), Projects management
+    ("Technologies" tab), Training management ("Instructors" tab)
+  - Issue: Those tabs are currently read-only lists with no create/edit button.
+  - Fix: Add inline add/edit forms wired to /studio/service-categories and
+    /studio/instructors once those CRUD endpoints are live.
+
+
+================================================================================
+3. MOBILE & RESPONSIVE ERGONOMICS
+================================================================================
+
+[P1] 3.1 Studio editor Publishing panel drops below very long forms on mobile
+  - Where: Service editor, Course editor, Event editor, Project editor,
+    Homepage editor (< 960px)
+  - Issue: Staff on tablets/phones must scroll past 10+ fields to reach
+    "Save draft", "Preview draft", or "Publish changes".
+  - Fix: Add a compact sticky bottom action bar on screens < 960px with
+    "Save draft" and "Publish" buttons (plus a status badge), keeping full
+    publishing options in the card below.
+
+[P1] 3.2 Studio tables force horizontal scrolling on phones
+  - Where: All /admin/* management tables (< 640px)
+  - Issue: Horizontal table scrolling hides the "Actions" column ("Edit ->" /
+    "Review ->") off-screen and hurts touch ergonomics.
+  - Fix: Render rows as stacked cards below 640px showing Primary Title, Status
+    badge, Secondary meta line (date/type), and a full-width/right-aligned
+    primary action button.
+
+[P2] 3.3 Mobile Dashboard KPI grid density
+  - Where: Dashboard · Mobile
+  - Issue: Six stacked or 2-column KPI cards push "Recently updated" and
+    "Coming up" well below the fold on mobile.
+  - Fix: Use compact 2-column KPI tiles with tighter vertical padding on mobile
+    so at least the top 4 KPIs and the start of "Recently updated" sit above
+    the fold.
+
+[P2] 3.4 Sticky aside cards inside public detail pages
+  - Where: Service detail, Course detail, Event detail, Case study
+  - Issue: On mobile, the "Next intake / Register" card moves to the bottom of
+    the page after long curriculum/details content.
+  - Fix: Either show a compact summary CTA strip right beneath the banner on
+    mobile or add a sticky mobile bottom CTA ("Register for this course ->").
+
+
+================================================================================
+4. ACCESSIBILITY & CONTRAST
+================================================================================
+
+[P1] 4.1 Muted helper & placeholder text contrast is borderline on Paper surface
+  - Where: Forms, table column headers, subtle metadata across #F6F7F2 paper
+  - Issue: Light grey-blue colors (#84949b for placeholders, #667880 for subtle
+    labels) sit close to or slightly below WCAG AA 4.5:1 contrast on #F6F7F2
+    paper and #E6EBE9 badges.
+  - Fix: Darken `--nb-text-subtle` from #667880 to around #52646c and
+    placeholder text from #84949b to #63747c to comfortably exceed 4.5:1.
+
+[P1] 4.2 Focus management on form validation errors and modal dialogs
+  - Where: Contact, Project enquiry, Course registration, ConfirmModal, Mobile
+    menu, Studio drawer
+  - Issue:
+    - When a form fails validation, focus stays on the Submit button instead of
+      moving to the error summary banner or first invalid field.
+    - Modal dialogs and mobile drawers should trap keyboard focus, restore
+      focus to the trigger button on close, and close on Escape.
+  - Fix: Add `ref` focus movement on submit errors, link errors via
+    `aria-describedby`, and implement Escape-key + focus-trap behavior in
+    ConfirmModal and drawers.
+
+[P2] 4.3 Tab controls missing complete ARIA attributes
+  - Where: Services, Training, Community, Projects, Website content toolbars
+  - Issue: Tab lists use `role="tablist"` without `role="tab"`,
+    `aria-selected`, and `role="tabpanel"` wiring.
+  - Fix: Add `role="tab"` and `aria-selected={isActive}` to every tab button.
+
+[P2] 4.4 Confirm semantic heading hierarchy and live announcements
+  - Where: Toast notifications, filter result counts, table empty states
+  - Issue: Dynamic filter counts (e.g. "6 sample programmes" -> "2 sample
+    programmes") are not announced to screen readers.
+  - Fix: Wrap live result counts in `aria-live="polite"`.
+
+
+================================================================================
+5. COPY, TYPOS & CONSISTENCY FIXES (SPOTTED IN ORIGINAL DESIGNS)
+================================================================================
+
+[P2] 5.1 Grammar typo on Service detail page
+  - Current: "...no longer reflects your organisation offers."
+  - Fix:     "...no longer reflects what your organisation offers."
+
+[P2] 5.2 Plural heading typo on Project editor
+  - Current: "Projects details"
+  - Fix:     "Project details"
+
+[P2] 5.3 Filter label mismatch in Admin toolbars
+  - Current: Label says "Category", default option says "All types" (and on
+    Training the filter filters topics while the table shows Format).
+  - Fix: Match dropdown placeholder to the label:
+    - Category -> "All categories"
+    - Topic    -> "All topics"
+    - Format   -> "All formats"
+    - Status   -> "All statuses"
+
+[P2] 5.4 Status / badge casing consistency
+  - Current: Mix of Title Case ("Open for Registration", "Registration Closed",
+    "In Review") and sentence case ("Draft changes", "Sample event · Free").
+  - Fix: Standardize badge casing rules (e.g. Title Case for workflow/intake
+    statuses, Sentence case for descriptive helper tags).
+
+[P2] 5.5 Button & link icon consistency
+  - Current: Some internal links use `->`, some use `↗` (usually meant for
+    external links or new tabs). "Get a quote" / "Request a quote" uses `↗`
+    even though it navigates within the same site.
+  - Fix: Reserve `↗` strictly for external sites, new tabs, and public previews;
+    use `->` for all internal navigation.
+
+[P3] 5.6 Sample/demo disclaimers should be clearly removable before launch
+  - Where: Home, Course catalogue, Course detail, Event detail, Dashboard,
+    Footer
+  - Issue: Hard-coded strings like "Sample listings", "Illustrative schedule",
+    and "Demo data for the design" are scattered in components.
+  - Fix: Gate placeholder disclaimers behind a config flag (e.g.
+    `SHOW_DEMO_DISCLAIMERS`) or move them into API-driven copy so production
+    launch requires no sweeping text edits.
+
+[P3] 5.7 Inconsistent Footer link columns across screens
+  - Where: Home footer vs. inner-page footers
+  - Issue: Home footer displays 3 link columns (Explore, Resources, Connect)
+    while several inner-page designs show only 2 (Explore, Connect).
+  - Fix: Keep one consistent 3-column footer across every public page (already
+    done in the implemented code — keep the design kit in sync).
+
+
+================================================================================
+6. SPRING BOOT API CONTRACT & INTEGRATION GAPS (FROM API DESIGN PDF)
+================================================================================
+
+[P0] 6.1 Wire live reads (TanStack Query) for public & studio lists
+  - Current: Auth, Enquiries, Registrations, and CSV export auto-switch when
+    VITE_API_MODE=live, while list/detail reads still read local mockDb.
+  - Fix: Replace remaining direct `db.*` reads/writes with TanStack Query hooks
+    calling `publicApi`, `studioContentApi`, and `studioAdminApi` when
+    `VITE_API_MODE=live`.
+
+[P0] 6.2 Settle backend policy gaps listed in the API Endpoint Design PDF
+  1. Assigning submissions: Staff can edit only assigned registrations and
+     enquiries, but registrations have no owner field. Decide: follow assigned
+     programme OR add a per-record owner field.
+  2. Draft -> Archived: CNT-01 currently blocks archiving abandoned drafts.
+     Confirm whether Draft -> Archived should be permitted.
+  3. Status reversal: Diagrams show forward-only transitions. Decide whether
+     Resolved can return to In Review.
+  4. Use case mismatch: UC-06 and UC-08 name fewer roles than the permission
+     table. Align SRS docs with the permission table.
+  5. Multiple intakes (OI-3): Supporting multiple intakes per programme changes
+     the registration route and duplicate unique index.
+  6. Order & featured flags: Decide whether PUT /studio/services/order goes
+     live immediately or waits for Publish.
+  7. Announcements & workshop registrations (OI-13, OI-2): Public routes for
+     announcements and event registration are not yet defined in /public.
+
+[P1] 6.3 Fetch live consent wording & version from GET /public/consent
+  - Current: Frontend uses DEFAULT_CONSENT (`version: '2026-01'`).
+  - Fix: Load GET /api/v1/public/consent on form mount in live mode so users
+    always accept the latest wording and version.
+
+[P1] 6.4 Enforce exact programme publish rule on frontend too
+  - API Rule (CMS-04): Setting `registrationStatus` to "Open for Registration"
+    requires a start date, an earlier registration deadline, and a fee or free
+    flag.
+  - Fix: Add this client-side check in CourseEditorPage before calling
+    POST /studio/programmes/{id}/publish (while still rendering server 422
+    PUBLISH_CHECKS_FAILED responses per field).
+
+[P2] 6.5 Handle 301 old-slug redirects & SEO canonical tags
+  - API Rule (CNT-06): Old slugs on detail routes return 301 to the new slug.
+  - Fix: Ensure detail pages update the browser URL when the API resolves a
+    renamed slug, and populate dynamic `<title>` and `<meta name="description">`
+    per page (plus sitemap via GET /public/sitemap).
+
+[P2] 6.6 Display all timestamps in CAT (Africa/Blantyre, UTC+2)
+  - Note: `formatCatDateTime()` is ready in src/lib/formatters.js; apply it
+    consistently once the API returns ISO 8601 timestamps for `updatedAt`,
+    `receivedAt`, audit entries, and activity logs.
+
+
+================================================================================
+7. RECOMMENDED IMPLEMENTATION ORDER
+================================================================================
+
+Phase 1 — Quick high-value wins (1–2 hours)
+  - Darken muted/placeholder contrast tokens for comfortable WCAG AA compliance.
+  - Fix copy typos ("what your organisation offers", "Project details"), filter
+    labels ("All categories" / "All topics"), and arrow usage (`->` vs `↗`).
+  - Remove duplicate "Registrations" tab in Training or make it a clear link.
+  - Add focus-to-error-summary and Escape-to-close on modals/drawers.
+  - Add complete ARIA tab attributes (`role="tab"`, `aria-selected`).
+
+Phase 2 — Studio usability upgrades (half day)
+  - Replace Enquiries/Registrations bottom inspector with a right-side drawer.
+  - Split Dashboard Overview KPIs into "Needs attention" vs "Content overview".
+  - Add sticky mobile Save/Publish bar to all Studio editors.
+  - Convert Admin tables to stacked card layout below 640px.
+  - Add unsaved-changes guard + References check before Archive.
+
+Phase 3 — Visual richness & confirmation states (half day)
+  - Add visual anchor in Home hero & About banner + richer Stockroom UI card.
+  - Add helpful next-step actions to Enquiry received, Registration received,
+    and Service published pages.
+
+Phase 4 — Live Spring Boot API completion (as backend lands)
+  - Resolve the 7 open API design gaps with Paul.
+  - Swap remaining mockDb calls to TanStack Query hooks in live mode.
+  - Build Settings sub-pages (Audit log, Email queue, Privacy requests,
+    Enquiry routing, MFA) and auth pages (Reset password, Accept invitation).
+
+================================================================================
+END OF REPORT
+================================================================================
