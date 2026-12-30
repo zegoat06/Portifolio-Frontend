@@ -1,0 +1,80 @@
+/* ==========================================================================
+   Nyasa Bytes — Design System Tokens
+   ========================================================================== */
+
+:root {
+  /* Core brand palette */
+  --nb-navy: #122838;
+  --nb-navy-deep: #0e1f2d;
+  --nb-navy-soft: #1b384d;
+  --nb-teal: #105f63;
+  --nb-teal-hover: #0c4b4e;
+  --nb-teal-dark: #0a3c3f;
+  --nb-mint: #a6e8d0;
+  --nb-mint-soft: #e0f2ec;
+  --nb-mint-tint: #eef6f3;
+  --nb-paper: #f6f7f2;
+  --nb-paper-warm: #f2f1ea;
+  --nb-surface: #ffffff;
+  --nb-divider: #d5e1dc;
+  --nb-divider-strong: #b9cbc3;
+
+  /* Feedback colors */
+  --nb-error: #932f36;
+  --nb-error-bg: #f9e6e7;
+  --nb-error-border: #d9a0a4;
+  --nb-warning: #765214;
+  --nb-warning-bg: #f8eed5;
+  --nb-warning-border: #e5d29c;
+  --nb-info: #1f4f78;
+  --nb-info-bg: #e1ecf6;
+  --nb-info-border: #bfd3e7;
+  --nb-neutral-badge-bg: #e6ebe9;
+  --nb-neutral-badge-text: #41555c;
+
+  /* Text colors */
+  --nb-text: #122838;
+  --nb-text-muted: #4b5e66;
+  --nb-text-subtle: #52646c;
+  --nb-text-on-dark: #f6f7f2;
+  --nb-text-on-dark-muted: #b9cbd3;
+
+  /* Typography */
+  --font-display: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Spacing scale (4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 · 80 · 96) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --container-max: 1200px;
+  --sidebar-width: 240px;
+  --topbar-height: 72px;
+  --touch-target: 44px;
+
+  /* Shadows (minimal & crisp) */
+  --shadow-sm: 0 1px 2px rgba(18, 40, 56, 0.05);
+  --shadow-md: 0 6px 20px rgba(18, 40, 56, 0.08);
+  --shadow-lg: 0 16px 40px rgba(18, 40, 56, 0.16);
+
+  /* Focus ring */
+  --focus-ring: 0 0 0 3px rgba(16, 95, 99, 0.25);
+
+  /* Transitions */
+  --ease: 160ms ease;
+}
